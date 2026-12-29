@@ -43,9 +43,7 @@
        ========================================================= -->
   <div id="authOverlay" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/80 p-4 backdrop-blur-sm no-print">
     <div class="w-full max-w-md rounded-2xl bg-white p-6 sm:p-8 text-center shadow-2xl border border-slate-200">
-      <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-2xl">
-        🔐
-      </div>
+      <img src="Logo%20KSSK%202026@4x.png" alt="Logo KSSK 2026" class="mx-auto mb-4 h-20 w-auto object-contain" />
       <h2 class="text-xl font-bold text-slate-800">Sistem Takwim &amp; Bajet KSSK 2027</h2>
       <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
         Kelab Sukan, Sosial &amp; Kebajikan (KSSK) MPOB Keratong.<br />
@@ -203,9 +201,7 @@
       <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
         <!-- Tajuk -->
         <div class="flex items-center gap-3">
-          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white font-extrabold text-sm shadow-sm">
-            KSSK
-          </div>
+          <img src="Logo%20KSSK%202026@4x.png" alt="Logo KSSK" class="h-10 w-10 shrink-0 object-contain rounded-lg bg-white p-0.5 border border-slate-200 shadow-sm" />
           <div>
             <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
               Takwim &amp; Bajet KSSK 2027
@@ -1105,7 +1101,8 @@
       const presenterName = scope === 'biro' && items[0]?.presenter ? items[0].presenter : 'Ketua Biro';
 
       printArea.innerHTML = `
-        <div class="text-center border-b-2 border-slate-900 pb-3 mb-4">
+        <div class="flex flex-col items-center text-center border-b-2 border-slate-900 pb-3 mb-4">
+          <img src="Logo%20KSSK%202026@4x.png" alt="Logo KSSK" class="h-16 w-auto object-contain mb-2" />
           <h1 class="text-lg font-extrabold tracking-tight">KELAB SUKAN, SOSIAL &amp; KEBAJIKAN (KSSK) MPOB KERATONG</h1>
           <h2 class="text-sm font-bold mt-1">${title}</h2>
           <p class="text-[11px] text-slate-600 mt-1">Tarikh Cetakan: ${new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
