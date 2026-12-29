@@ -1,0 +1,1306 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sistem Takwim & Perancangan Bajet KSSK 2027</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+    }
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      .print-only {
+        display: block !important;
+      }
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      .page-break {
+        page-break-before: always;
+      }
+    }
+    .print-only {
+      display: none;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- =========================================================
+       SKRIN LOG MASUK GOOGLE (@mpob.gov.my sahaja)
+       ========================================================= -->
+  <div id="authOverlay" class="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/80 p-4 backdrop-blur-sm no-print">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 sm:p-8 text-center shadow-2xl border border-slate-200">
+      <div class="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-2xl">
+        🔐
+      </div>
+      <h2 class="text-xl font-bold text-slate-800">Sistem Takwim &amp; Bajet KSSK 2027</h2>
+      <p class="mt-2 text-xs sm:text-sm text-slate-600 leading-relaxed">
+        Kelab Sukan, Sosial &amp; Kebajikan (KSSK) MPOB Keratong.<br />
+        Sila log masuk menggunakan emel rasmi pejabat (<strong class="text-emerald-700">@mpob.gov.my</strong>).
+      </p>
+
+      <div id="authErrorMsg" class="mt-4 hidden rounded-xl bg-rose-50 border border-rose-200 p-3 text-xs font-semibold text-rose-700"></div>
+
+      <button
+        type="button"
+        onclick="handleGoogleLogin()"
+        class="mt-6 inline-flex w-full items-center justify-center gap-2.5 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white shadow-sm hover:bg-slate-800 transition cursor-pointer"
+      >
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z"/>
+        </svg>
+        <span>Log Masuk dengan Google (@mpob.gov.my)</span>
+      </button>
+
+      <p class="mt-4 text-[11px] text-slate-400">
+        Hanya akaun rasmi <strong>@mpob.gov.my</strong> dibenarkan mengakses sistem ini.
+      </p>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       TOAST / NOTIFIKASI (Menggantikan alert())
+       ========================================================= -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-[120] flex flex-col gap-2 no-print"></div>
+
+  <!-- =========================================================
+       MODAL PENGESAHAN PADAM (Menggantikan confirm())
+       ========================================================= -->
+  <div id="confirmModal" class="fixed inset-0 z-[110] hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm no-print">
+    <div class="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl border border-slate-200">
+      <h3 class="text-base font-bold text-slate-800">Pengesahan Padam</h3>
+      <p id="confirmModalText" class="mt-2 text-sm text-slate-600">Adakah anda pasti mahu memadam rekod aktiviti ini?</p>
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" onclick="closeConfirmModal()" class="rounded-lg bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+          Batal
+        </button>
+        <button type="button" id="confirmModalYesBtn" class="rounded-lg bg-rose-600 px-4 py-2 text-xs font-semibold text-white hover:bg-rose-700 transition cursor-pointer">
+          Ya, Padam
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL PANDUAN / TATACARA PENGISIAN KETUA BIRO
+       ========================================================= -->
+  <div id="guideModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm no-print">
+    <div class="w-full max-w-2xl max-h-[90vh] overflow-y-auto rounded-2xl bg-white shadow-2xl border border-slate-200">
+      <div class="sticky top-0 flex items-center justify-between border-b border-slate-200 bg-white px-5 py-4 rounded-t-2xl">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-800">📖 Tatacara Pengisian Ketua Biro 2027</h3>
+          <p class="text-xs text-slate-500">Biro Sukan • Biro Sosial • Biro HELWA • Biro Kebajikan</p>
+        </div>
+        <button
+          type="button"
+          onclick="closeGuideModal()"
+          class="rounded-lg p-2 text-slate-400 hover:bg-slate-100 hover:text-slate-700 transition cursor-pointer"
+          aria-label="Tutup panduan"
+        >
+          ✕
+        </button>
+      </div>
+      <div class="p-5 space-y-4 text-sm text-slate-700 leading-relaxed">
+        <div class="rounded-xl bg-blue-50 border border-blue-100 p-4">
+          <h4 class="font-bold text-blue-900 mb-1.5">1. Cara Mengisi Cadangan Aktiviti</h4>
+          <ol class="list-decimal list-inside space-y-1 text-blue-900/90 text-xs sm:text-sm">
+            <li>Pastikan berada di <strong>Mod Ketua Biro</strong> dan pilih <strong>Nama Biro</strong> anda.</li>
+            <li>Lengkapkan Nama Aktiviti, Bulan &amp; Tarikh <em>(rujuk nota <strong>Cuti Umum Pahang 2027</strong> supaya tidak bertembung)</em>.</li>
+            <li>Pilih <strong>Sasaran Peserta</strong>: Ahli KSSK, Staf MPOB, Staf Lain-lain (PHBK, Penyelenggaraan, Pembersihan), atau Semua.</li>
+            <li>Isi anggaran peserta, lokasi, keperluan sokongan serta pecahan bajet.</li>
+            <li>Tekan butang <strong>Hantar Cadangan Aktiviti</strong>.</li>
+          </ol>
+        </div>
+
+        <div class="rounded-xl bg-amber-50 border border-amber-200 p-4">
+          <h4 class="font-bold text-amber-900 mb-1.5">2. Syarat &amp; Tarikh Tutup (Due Date)</h4>
+          <ul class="list-disc list-inside space-y-1 text-amber-900/90 text-xs sm:text-sm">
+            <li><strong>Kuota Minimum:</strong> Sekurang-kurangnya <strong>5 aktiviti</strong> bagi setiap biro untuk tahun 2027.</li>
+            <li>Rujuk kiraan masa (<em>countdown</em>) di bahagian atas sistem. Aktiviti yang dihantar selepas tarikh tutup akan berlabel merah <strong>Hantar Lewat</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+          <h4 class="font-bold text-slate-900 mb-1.5">3. Status Semakan &amp; Pindaan</h4>
+          <ul class="space-y-1.5 text-xs sm:text-sm">
+            <li><span class="font-semibold text-amber-700">Menunggu Semakan:</span> Sedang disemak oleh Pengurusan KSSK.</li>
+            <li><span class="font-semibold text-rose-700">Perlu Pindaan:</span> Sila baca <strong>Catatan Admin</strong> dan tekan <em>Sunting</em> untuk pembetulan.</li>
+            <li><span class="font-semibold text-indigo-700">Semakan Ketua Stesen:</span> Dalam pertimbangan Ketua Stesen.</li>
+            <li><span class="font-semibold text-emerald-700">Diluluskan:</span> Disahkan. Butang <em>Sunting/Padam</em> akan dikunci secara automatik.</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4">
+          <h4 class="font-bold text-emerald-900 mb-1.5">4. Cetakan Laporan Rasmi (Tandatangan Fizikal)</h4>
+          <p class="text-xs sm:text-sm text-emerald-900/90">
+            Selepas aktiviti biro berstatus <strong>Diluluskan</strong>, tekan butang <strong>Cetak / PDF (Biro Saya)</strong> untuk menjana dokumen rasmi seragam bagi tandatangan fizikal <strong>Ketua Biro</strong>, <strong>Pengurusan KSSK</strong>, dan <strong>Ketua Stesen</strong>.
+          </p>
+        </div>
+      </div>
+      <div class="flex justify-end border-t border-slate-200 bg-slate-50 px-5 py-3 rounded-b-2xl">
+        <button
+          type="button"
+          onclick="closeGuideModal()"
+          class="rounded-lg bg-slate-800 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-slate-700 transition cursor-pointer"
+        >
+          Faham &amp; Tutup
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL SEMAKAN ADMIN (Kemas Kini Status & Catatan)
+       ========================================================= -->
+  <div id="adminReviewModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm no-print">
+    <div class="w-full max-w-md rounded-2xl bg-white p-6 shadow-2xl border border-slate-200">
+      <h3 class="text-base font-bold text-slate-800">Semakan Pengurusan KSSK</h3>
+      <p id="reviewActivityTitle" class="mt-1 text-xs font-semibold text-emerald-700"></p>
+      <div class="mt-4 space-y-3">
+        <div>
+          <label for="reviewStatusSelect" class="block text-xs font-semibold text-slate-700 mb-1">Status Kelulusan</label>
+          <select id="reviewStatusSelect" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+            <option value="Menunggu Semakan">Menunggu Semakan</option>
+            <option value="Perlu Pindaan">Perlu Pindaan</option>
+            <option value="Semakan Ketua Stesen">Semakan Ketua Stesen</option>
+            <option value="Diluluskan">Diluluskan</option>
+          </select>
+        </div>
+        <div>
+          <label for="reviewNotesInput" class="block text-xs font-semibold text-slate-700 mb-1">Catatan Admin (Jika perlu pindaan / maklum balas)</label>
+          <textarea id="reviewNotesInput" rows="3" placeholder="Contoh: Sila semak semula anggaran kos makan..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none"></textarea>
+        </div>
+      </div>
+      <div class="mt-5 flex justify-end gap-2">
+        <button type="button" onclick="closeReviewModal()" class="rounded-lg bg-slate-100 px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+          Batal
+        </button>
+        <button type="button" onclick="saveAdminReview()" class="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-semibold text-white hover:bg-emerald-700 transition cursor-pointer">
+          Simpan Semakan
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       HEADER UTAMA
+       ========================================================= -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 no-print">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <!-- Tajuk -->
+        <div class="flex items-center gap-3">
+          <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white font-extrabold text-sm shadow-sm">
+            KSSK
+          </div>
+          <div>
+            <h1 class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">
+              Takwim &amp; Bajet KSSK 2027
+            </h1>
+            <p class="text-[11px] sm:text-xs text-slate-500">
+              MPOB Keratong • <span id="syncStatusText" class="text-amber-600 font-medium">Menyambung ke pangkalan data...</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Bar Butang Kanan -->
+        <div class="flex flex-wrap items-center gap-2">
+          <!-- Status Pengguna Log Masuk (@mpob.gov.my) -->
+          <div id="authUserBadge" class="hidden items-center gap-2 rounded-lg bg-slate-100 border border-slate-200 px-2.5 py-1.5 text-xs">
+            <span id="authUserEmail" class="font-semibold text-slate-700 truncate max-w-[150px] sm:max-w-[200px]"></span>
+            <button
+              type="button"
+              onclick="handleGoogleLogout()"
+              class="rounded bg-rose-50 px-2 py-0.5 text-[11px] font-bold text-rose-700 hover:bg-rose-100 transition cursor-pointer"
+            >
+              Keluar
+            </button>
+          </div>
+
+          <!-- Butang Panduan -->
+          <button
+            type="button"
+            onclick="openGuideModal()"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-50 border border-emerald-200 px-3 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition cursor-pointer"
+          >
+            <span>📖</span>
+            <span>Panduan</span>
+          </button>
+
+          <!-- Suis Mod -->
+          <div class="inline-flex rounded-lg bg-slate-100 p-1 border border-slate-200">
+            <button
+              type="button"
+              id="modeBiroBtn"
+              onclick="switchMode('biro')"
+              class="rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer bg-white text-slate-900 shadow-sm"
+            >
+              Mod Ketua Biro
+            </button>
+            <button
+              type="button"
+              id="modeAdminBtn"
+              onclick="switchMode('admin')"
+              class="rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900"
+            >
+              Mod Admin
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bar Kiraan Masa Tarikh Tutup (Due Date) -->
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-slate-50 border border-slate-200 px-3.5 py-2 text-xs">
+        <div class="flex flex-wrap items-center gap-2">
+          <span class="font-semibold text-slate-700">📅 Tarikh Tutup Penghantaran:</span>
+          <span id="dueDateDisplay" class="font-bold text-slate-900">-</span>
+        </div>
+        <span id="countdownBadge" class="inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold bg-emerald-100 text-emerald-800">
+          Memuatkan...
+        </span>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       KANDUNGAN UTAMA (NO-PRINT)
+       ========================================================= -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6 no-print">
+
+    <!-- =======================================================
+         MOD KETUA BIRO
+         ======================================================= -->
+    <section id="biroSection" class="space-y-6">
+      <!-- Pilih Biro & Ringkasan Kuota -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 rounded-2xl bg-white p-5 shadow-sm border border-slate-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <label for="selectedBiroSelect" class="block text-xs font-semibold text-slate-500 uppercase tracking-wider">Pilih Biro Anda</label>
+              <select
+                id="selectedBiroSelect"
+                onchange="renderAll()"
+                class="mt-1 w-full sm:w-64 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-900 focus:border-emerald-500 focus:outline-none"
+              >
+                <option value="Biro Sukan">Biro Sukan</option>
+                <option value="Biro Sosial">Biro Sosial</option>
+                <option value="Biro HELWA">Biro HELWA</option>
+                <option value="Biro Kebajikan">Biro Kebajikan</option>
+              </select>
+            </div>
+            <button
+              type="button"
+              onclick="printReport('biro')"
+              class="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-slate-800 transition cursor-pointer"
+            >
+              <span>🖨️</span>
+              <span>Cetak / PDF (Biro Saya)</span>
+            </button>
+          </div>
+          <!-- Progress Kuota Minimum 5 Aktiviti -->
+          <div class="mt-4 pt-4 border-t border-slate-100">
+            <div class="flex items-center justify-between text-xs mb-1.5">
+              <span class="font-semibold text-slate-700">Kuota Minimum Tahunan (5 Aktiviti)</span>
+              <span id="biroQuotaText" class="font-bold text-emerald-700">0 / 5 Aktiviti</span>
+            </div>
+            <div class="w-full h-2.5 rounded-full bg-slate-100 overflow-hidden">
+              <div id="biroQuotaBar" class="h-full rounded-full bg-emerald-500 transition-all duration-300" style="width: 0%;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kad Jumlah Bajet Biro -->
+        <div class="rounded-2xl bg-gradient-to-br from-emerald-600 to-teal-700 p-5 text-white shadow-sm flex flex-col justify-between">
+          <div>
+            <p class="text-xs font-medium text-emerald-100 uppercase tracking-wider">Anggaran Bajet Biro (2027)</p>
+            <h2 id="biroTotalBudget" class="mt-1 text-3xl font-extrabold">RM 0.00</h2>
+          </div>
+          <div class="mt-4 pt-3 border-t border-white/20 flex items-center justify-between text-xs text-emerald-50">
+            <span>Diluluskan: <strong id="biroApprovedCount">0</strong></span>
+            <span>Perlu Pindaan: <strong id="biroRevisionCount">0</strong></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Borang Tambah / Sunting Aktiviti -->
+      <div class="rounded-2xl bg-white p-5 sm:p-6 shadow-sm border border-slate-200">
+        <div class="flex items-center justify-between mb-4">
+          <h2 id="formHeading" class="text-base sm:text-lg font-bold text-slate-900">➕ Tambah Cadangan Aktiviti 2027</h2>
+          <button
+            type="button"
+            id="cancelEditBtn"
+            onclick="resetForm()"
+            class="hidden rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-200 transition cursor-pointer"
+          >
+            Batal Suntingan
+          </button>
+        </div>
+
+        <form id="activityForm" onsubmit="handleSaveActivity(event)" class="space-y-4">
+          <input type="hidden" id="editingId" value="" />
+
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div class="md:col-span-2 lg:col-span-2">
+              <label for="actName" class="block text-xs font-semibold text-slate-700 mb-1">Nama Aktiviti <span class="text-rose-500">*</span></label>
+              <input type="text" id="actName" required placeholder="Contoh: Kejohanan Badminton Tertutup KSSK" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="actPresenter" class="block text-xs font-semibold text-slate-700 mb-1">Nama Penyedia / Ketua Biro</label>
+              <input type="text" id="actPresenter" placeholder="Contoh: Encik Ali bin Abu" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label for="actMonth" class="block text-xs font-semibold text-slate-700 mb-1">Bulan <span class="text-rose-500">*</span></label>
+              <select id="actMonth" required onchange="checkPahangHoliday()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+                <option value="1">Januari 2027</option>
+                <option value="2">Februari 2027</option>
+                <option value="3">Mac 2027</option>
+                <option value="4">April 2027</option>
+                <option value="5">Mei 2027</option>
+                <option value="6">Jun 2027</option>
+                <option value="7">Julai 2027</option>
+                <option value="8">Ogos 2027</option>
+                <option value="9">September 2027</option>
+                <option value="10">Oktober 2027</option>
+                <option value="11">November 2027</option>
+                <option value="12">Disember 2027</option>
+              </select>
+            </div>
+            <div>
+              <label for="actDate" class="block text-xs font-semibold text-slate-700 mb-1">Tarikh Cadangan (Pilihan)</label>
+              <input type="date" id="actDate" min="2027-01-01" max="2027-12-31" onchange="syncMonthAndHoliday()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="actTarget" class="block text-xs font-semibold text-slate-700 mb-1">Sasaran Peserta <span class="text-rose-500">*</span></label>
+              <select id="actTarget" required class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none">
+                <option value="Ahli KSSK">Ahli KSSK</option>
+                <option value="Staf MPOB">Staf MPOB</option>
+                <option value="Staf Lain-lain (PHBK, Penyelenggaraan, Pembersihan)">Staf Lain-lain (PHBK, Penyelenggaraan, Pembersihan)</option>
+                <option value="Semua">Semua</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Nota Cuti Umum Pahang 2027 -->
+          <div id="holidayAlertBox" class="hidden rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs text-amber-900"></div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label for="actPax" class="block text-xs font-semibold text-slate-700 mb-1">Anggaran Bil. Peserta <span class="text-rose-500">*</span></label>
+              <input type="number" id="actPax" min="1" value="30" required oninput="recalcBudget()" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="actLocation" class="block text-xs font-semibold text-slate-700 mb-1">Lokasi Cadangan</label>
+              <input type="text" id="actLocation" placeholder="Contoh: Dewan Serbaguna / Luar" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none" />
+            </div>
+            <div>
+              <label for="actSupport" class="block text-xs font-semibold text-slate-700 mb-1">Keperluan Sokongan (Pilihan)</label>
+              <input type="text" id="actSupport" placeholder="Contoh: PA System, Khemah, Pengangkutan" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <!-- Pecahan Bajet Dinamik -->
+          <div class="rounded-xl bg-slate-50 border border-slate-200 p-4">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">💰 Pecahan Bajet</h3>
+              <button
+                type="button"
+                onclick="addBudgetRow()"
+                class="rounded-lg bg-emerald-600 px-3 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700 transition cursor-pointer"
+              >
+                + Tambah Item
+              </button>
+            </div>
+            <div id="budgetRowsContainer" class="space-y-2"></div>
+            <div class="mt-3 pt-3 border-t border-slate-200 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm">
+              <span class="text-slate-600">Purata Kos / Peserta: <strong id="formCostPerPax" class="text-slate-900">RM 0.00</strong></span>
+              <span class="font-bold text-emerald-700 text-base">Jumlah Kos: <span id="formTotalCost">RM 0.00</span></span>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button
+              type="submit"
+              id="submitActivityBtn"
+              class="w-full sm:w-auto rounded-xl bg-emerald-600 px-6 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700 transition cursor-pointer"
+            >
+              Hantar Cadangan Aktiviti
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Senarai Aktiviti Biro -->
+      <div class="rounded-2xl bg-white p-5 shadow-sm border border-slate-200">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Senarai Cadangan Aktiviti (<span id="biroListHeading">Biro Sukan</span>)</h3>
+        <div id="biroActivitiesList" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- =======================================================
+         MOD ADMIN (PENGURUSAN KSSK)
+         ======================================================= -->
+    <section id="adminSection" class="hidden space-y-6">
+      <!-- Kad Ringkasan Eksekutif Admin -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="rounded-2xl bg-white p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Jumlah Aktiviti</p>
+          <p id="adminTotalAct" class="mt-1 text-2xl font-extrabold text-slate-900">0</p>
+        </div>
+        <div class="rounded-2xl bg-white p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Jumlah Keseluruhan Bajet</p>
+          <p id="adminTotalBudget" class="mt-1 text-2xl font-extrabold text-emerald-700">RM 0.00</p>
+        </div>
+        <div class="rounded-2xl bg-white p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Diluluskan</p>
+          <p id="adminApprovedCount" class="mt-1 text-2xl font-extrabold text-indigo-700">0</p>
+        </div>
+        <div class="rounded-2xl bg-white p-4 border border-slate-200 shadow-sm">
+          <p class="text-xs font-medium text-slate-500">Perlu Pindaan</p>
+          <p id="adminRevisionCount" class="mt-1 text-2xl font-extrabold text-rose-600">0</p>
+        </div>
+      </div>
+
+      <!-- Tetapan Tarikh Tutup (Due Date) & Butang Cetak Laporan Induk -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+        <div class="lg:col-span-2 rounded-2xl bg-white p-5 border border-slate-200 shadow-sm flex flex-col sm:flex-row sm:items-end gap-3">
+          <div class="flex-1">
+            <label for="adminDueDateInput" class="block text-xs font-semibold text-slate-700 mb-1">Tetapkan Tarikh Tutup Penghantaran (Due Date)</label>
+            <input type="date" id="adminDueDateInput" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm focus:border-emerald-500 focus:outline-none" />
+          </div>
+          <button
+            type="button"
+            onclick="saveDueDate()"
+            class="rounded-xl bg-slate-900 px-5 py-2.5 text-xs sm:text-sm font-semibold text-white hover:bg-slate-800 transition cursor-pointer"
+          >
+            Simpan Tarikh Tutup
+          </button>
+        </div>
+        <div class="rounded-2xl bg-emerald-50 p-5 border border-emerald-200 shadow-sm flex items-center justify-center">
+          <button
+            type="button"
+            onclick="printReport('all')"
+            class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-bold text-white hover:bg-emerald-800 transition cursor-pointer"
+          >
+            <span>🖨️</span>
+            <span>Cetak / PDF Laporan Induk (4 Biro)</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Penapis Pantas Admin -->
+      <div class="rounded-2xl bg-white p-4 border border-slate-200 shadow-sm flex flex-wrap items-center gap-3">
+        <select id="adminFilterBiro" onchange="renderAdminList()" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold focus:border-emerald-500 focus:outline-none">
+          <option value="ALL">Semua Biro</option>
+          <option value="Biro Sukan">Biro Sukan</option>
+          <option value="Biro Sosial">Biro Sosial</option>
+          <option value="Biro HELWA">Biro HELWA</option>
+          <option value="Biro Kebajikan">Biro Kebajikan</option>
+        </select>
+        <select id="adminFilterStatus" onchange="renderAdminList()" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold focus:border-emerald-500 focus:outline-none">
+          <option value="ALL">Semua Status</option>
+          <option value="Menunggu Semakan">Menunggu Semakan</option>
+          <option value="Perlu Pindaan">Perlu Pindaan</option>
+          <option value="Semakan Ketua Stesen">Semakan Ketua Stesen</option>
+          <option value="Diluluskan">Diluluskan</option>
+        </select>
+        <select id="adminFilterMonth" onchange="renderAdminList()" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold focus:border-emerald-500 focus:outline-none">
+          <option value="ALL">Semua Bulan</option>
+          <option value="1">Januari</option>
+          <option value="2">Februari</option>
+          <option value="3">Mac</option>
+          <option value="4">April</option>
+          <option value="5">Mei</option>
+          <option value="6">Jun</option>
+          <option value="7">Julai</option>
+          <option value="8">Ogos</option>
+          <option value="9">September</option>
+          <option value="10">Oktober</option>
+          <option value="11">November</option>
+          <option value="12">Disember</option>
+        </select>
+      </div>
+
+      <!-- Senarai Semua Aktiviti (Admin) -->
+      <div class="rounded-2xl bg-white p-5 border border-slate-200 shadow-sm">
+        <h3 class="text-base font-bold text-slate-900 mb-3">Senarai Semakan Semua Biro</h3>
+        <div id="adminActivitiesList" class="space-y-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       KAWASAN CETAKAN PDF RASMI (PRINT-ONLY)
+       ========================================================= -->
+  <section id="printArea" class="print-only p-6 text-slate-900"></section>
+
+  <!-- =========================================================
+       SKRIP LOGIK APLIKASI & DATA
+       ========================================================= -->
+  <script>
+    // Senarai Nama Bulan
+    const MONTH_NAMES = [
+      '', 'Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun',
+      'Julai', 'Ogos', 'September', 'Oktober', 'November', 'Disember'
+    ];
+
+    // Cuti Umum Pahang 2027 (Rujukan Perancangan)
+    const PAHANG_HOLIDAYS_2027 = [
+      { date: '2027-01-01', month: 1, name: 'Tahun Baru 2027' },
+      { date: '2027-02-06', month: 2, name: 'Tahun Baru Cina (Hari 1)' },
+      { date: '2027-02-07', month: 2, name: 'Tahun Baru Cina (Hari 2)' },
+      { date: '2027-02-25', month: 2, name: 'Nuzul Al-Quran (Pahang)' },
+      { date: '2027-03-10', month: 3, name: 'Hari Raya Aidilfitri (Jangkaan Hari 1)' },
+      { date: '2027-03-11', month: 3, name: 'Hari Raya Aidilfitri (Jangkaan Hari 2)' },
+      { date: '2027-05-01', month: 5, name: 'Hari Pekerja' },
+      { date: '2027-05-17', month: 5, name: 'Hari Raya Haji (Jangkaan)' },
+      { date: '2027-05-20', month: 5, name: 'Hari Wesak' },
+      { date: '2027-05-22', month: 5, name: 'Hari Hol Pahang' },
+      { date: '2027-06-06', month: 6, name: 'Awal Muharram (Maal Hijrah)' },
+      { date: '2027-06-07', month: 6, name: 'Hari Keputeraan YDP Agong' },
+      { date: '2027-07-30', month: 7, name: 'Hari Keputeraan Sultan Pahang' },
+      { date: '2027-08-15', month: 8, name: 'Maulidur Rasul (Jangkaan)' },
+      { date: '2027-08-31', month: 8, name: 'Hari Kebangsaan' },
+      { date: '2027-09-16', month: 9, name: 'Hari Malaysia' },
+      { date: '2027-10-29', month: 10, name: 'Hari Deepavali (Jangkaan)' },
+      { date: '2027-12-25', month: 12, name: 'Hari Krismas' }
+    ];
+
+    // State Global
+    window.activities = [];
+    window.dueDate = '2027-01-31';
+    window.currentUserEmail = null;
+    let currentMode = 'biro';
+    let reviewingId = null;
+    let pendingDeleteId = null;
+
+    // Utiliti Format RM
+    function formatRM(val) {
+      const num = parseFloat(val) || 0;
+      return 'RM ' + num.toLocaleString('en-MY', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // Toast Notifikasi
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const el = document.createElement('div');
+      const color = type === 'error'
+        ? 'bg-rose-600 text-white'
+        : type === 'warning'
+        ? 'bg-amber-500 text-white'
+        : 'bg-slate-900 text-white';
+      el.className = `${color} rounded-xl px-4 py-2.5 text-xs font-semibold shadow-lg transition-opacity duration-300`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3000);
+    }
+
+    // Buka & Tutup Modal Panduan
+    function openGuideModal() {
+      const m = document.getElementById('guideModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeGuideModal() {
+      const m = document.getElementById('guideModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    // Buka & Tutup Modal Padam
+    function requestDelete(id, name) {
+      pendingDeleteId = id;
+      document.getElementById('confirmModalText').textContent = `Adakah anda pasti mahu memadam aktiviti "${name}"?`;
+      const m = document.getElementById('confirmModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeConfirmModal() {
+      pendingDeleteId = null;
+      const m = document.getElementById('confirmModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    document.getElementById('confirmModalYesBtn').addEventListener('click', async () => {
+      if (!pendingDeleteId) return;
+      try {
+        await window.firestoreAPI.deleteDoc(window.firestoreAPI.doc(window.firebaseDb, 'kssk_2027_activities', pendingDeleteId));
+        showToast('Aktiviti berjaya dipadam.');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal memadam aktiviti.', 'error');
+      }
+      closeConfirmModal();
+    });
+
+    // Tukar Mod Ketua Biro / Admin
+    function switchMode(mode) {
+      currentMode = mode;
+      const biroSec = document.getElementById('biroSection');
+      const adminSec = document.getElementById('adminSection');
+      const biroBtn = document.getElementById('modeBiroBtn');
+      const adminBtn = document.getElementById('modeAdminBtn');
+
+      if (mode === 'biro') {
+        biroSec.classList.remove('hidden');
+        adminSec.classList.add('hidden');
+        biroBtn.className = 'rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer bg-white text-slate-900 shadow-sm';
+        adminBtn.className = 'rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900';
+      } else {
+        biroSec.classList.add('hidden');
+        adminSec.classList.remove('hidden');
+        adminBtn.className = 'rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer bg-white text-slate-900 shadow-sm';
+        biroBtn.className = 'rounded-md px-3 py-1.5 text-xs font-semibold transition cursor-pointer text-slate-600 hover:text-slate-900';
+      }
+      renderAll();
+    }
+
+    // Kiraan Masa Tarikh Tutup
+    function updateDueDateUI() {
+      const display = document.getElementById('dueDateDisplay');
+      const badge = document.getElementById('countdownBadge');
+      const adminInput = document.getElementById('adminDueDateInput');
+      if (!window.dueDate) {
+        display.textContent = 'Belum ditetapkan';
+        badge.textContent = 'Tiada had masa';
+        return;
+      }
+      if (adminInput) adminInput.value = window.dueDate;
+      const target = new Date(window.dueDate + 'T23:59:59');
+      const formatted = target.toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' });
+      display.textContent = formatted;
+
+      const diffMs = target - new Date();
+      const diffDays = Math.ceil(diffMs / (1000 * 60 * 60 * 24));
+      if (diffDays > 0) {
+        badge.textContent = `${diffDays} hari lagi`;
+        badge.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold bg-emerald-100 text-emerald-800';
+      } else if (diffDays === 0) {
+        badge.textContent = 'HARI TERAKHIR!';
+        badge.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold bg-amber-100 text-amber-800';
+      } else {
+        badge.textContent = `Tamat tempoh (${Math.abs(diffDays)} hari lepas)`;
+        badge.className = 'inline-flex items-center rounded-full px-2.5 py-0.5 text-[11px] font-bold bg-rose-100 text-rose-800';
+      }
+    }
+
+    async function saveDueDate() {
+      const val = document.getElementById('adminDueDateInput').value;
+      if (!val) return showToast('Sila pilih tarikh tutup.', 'warning');
+      try {
+        await window.firestoreAPI.setDoc(
+          window.firestoreAPI.doc(window.firebaseDb, 'kssk_2027_settings', 'config'),
+          { dueDate: val, updatedBy: window.currentUserEmail || '' },
+          { merge: true }
+        );
+        showToast('Tarikh tutup berjaya disimpan!');
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menyimpan tarikh tutup.', 'error');
+      }
+    }
+
+    // Semakan Cuti Umum Pahang 2027
+    function syncMonthAndHoliday() {
+      const d = document.getElementById('actDate').value;
+      if (d) {
+        const m = parseInt(d.split('-')[1], 10);
+        if (m >= 1 && m <= 12) document.getElementById('actMonth').value = String(m);
+      }
+      checkPahangHoliday();
+    }
+
+    function checkPahangHoliday() {
+      const month = parseInt(document.getElementById('actMonth').value, 10);
+      const dateStr = document.getElementById('actDate').value;
+      const box = document.getElementById('holidayAlertBox');
+      const monthHolidays = PAHANG_HOLIDAYS_2027.filter(h => h.month === month);
+      const exactMatch = dateStr ? PAHANG_HOLIDAYS_2027.find(h => h.date === dateStr) : null;
+
+      if (exactMatch) {
+        box.innerHTML = `⚠️ <strong>Amaran Pertembungan Cuti:</strong> Tarikh <strong>${dateStr}</strong> ialah <strong>${exactMatch.name}</strong>.`;
+        box.classList.remove('hidden');
+      } else if (monthHolidays.length > 0) {
+        const list = monthHolidays.map(h => `${h.date.split('-')[2]}/${h.month}: ${h.name}`).join(' • ');
+        box.innerHTML = `ℹ️ <strong>Nota Cuti Umum Pahang (${MONTH_NAMES[month]} 2027):</strong> ${list}`;
+        box.classList.remove('hidden');
+      } else {
+        box.classList.add('hidden');
+      }
+    }
+
+    // Pengurusan Baris Pecahan Bajet
+    function addBudgetRow(item = '', amount = '') {
+      const container = document.getElementById('budgetRowsContainer');
+      const row = document.createElement('div');
+      row.className = 'budget-row flex items-center gap-2';
+      row.innerHTML = `
+        <input type="text" placeholder="Item (cth: Makan & Minum / Hadiah)" value="${item.replace(/"/g, '&quot;')}" class="budget-item flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm focus:border-emerald-500 focus:outline-none" />
+        <input type="number" step="0.01" min="0" placeholder="RM" value="${amount}" oninput="recalcBudget()" class="budget-amount w-28 sm:w-32 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs sm:text-sm focus:border-emerald-500 focus:outline-none" />
+        <button type="button" onclick="this.parentElement.remove(); recalcBudget();" class="rounded-lg p-1.5 text-rose-500 hover:bg-rose-50 transition cursor-pointer" title="Buang item">✕</button>
+      `;
+      container.appendChild(row);
+      recalcBudget();
+    }
+
+    function recalcBudget() {
+      let total = 0;
+      document.querySelectorAll('.budget-amount').forEach(inp => {
+        total += parseFloat(inp.value) || 0;
+      });
+      const pax = Math.max(1, parseInt(document.getElementById('actPax').value, 10) || 1);
+      document.getElementById('formTotalCost').textContent = formatRM(total);
+      document.getElementById('formCostPerPax').textContent = formatRM(total / pax);
+      return total;
+    }
+
+    function resetForm() {
+      document.getElementById('activityForm').reset();
+      document.getElementById('editingId').value = '';
+      document.getElementById('formHeading').textContent = '➕ Tambah Cadangan Aktiviti 2027';
+      document.getElementById('submitActivityBtn').textContent = 'Hantar Cadangan Aktiviti';
+      document.getElementById('cancelEditBtn').classList.add('hidden');
+      document.getElementById('budgetRowsContainer').innerHTML = '';
+      addBudgetRow('Makan & Minum', '');
+      checkPahangHoliday();
+    }
+
+    // Simpan / Kemas Kini Aktiviti ke Firestore
+    async function handleSaveActivity(e) {
+      e.preventDefault();
+      if (!window.firebaseDb || !window.firestoreAPI) {
+        return showToast('Pangkalan data belum sedia.', 'error');
+      }
+
+      const editingId = document.getElementById('editingId').value;
+      const biro = document.getElementById('selectedBiroSelect').value;
+      const budgetItems = [];
+      let totalBudget = 0;
+
+      document.querySelectorAll('.budget-row').forEach(row => {
+        const desc = row.querySelector('.budget-item').value.trim();
+        const amt = parseFloat(row.querySelector('.budget-amount').value) || 0;
+        if (desc || amt > 0) {
+          budgetItems.push({ item: desc || 'Perbelanjaan Am', amount: amt });
+          totalBudget += amt;
+        }
+      });
+
+      const now = new Date();
+      const isLate = window.dueDate ? now > new Date(window.dueDate + 'T23:59:59') : false;
+
+      const payload = {
+        biro,
+        name: document.getElementById('actName').value.trim(),
+        presenter: document.getElementById('actPresenter').value.trim() || '',
+        month: parseInt(document.getElementById('actMonth').value, 10),
+        date: document.getElementById('actDate').value || '',
+        target: document.getElementById('actTarget').value,
+        pax: parseInt(document.getElementById('actPax').value, 10) || 1,
+        location: document.getElementById('actLocation').value.trim() || '-',
+        support: document.getElementById('actSupport').value.trim() || '-',
+        budgetItems,
+        totalBudget,
+        updatedBy: window.currentUserEmail || '',
+        updatedAt: now.toISOString()
+      };
+
+      try {
+        if (editingId) {
+          const existing = window.activities.find(a => a.id === editingId);
+          // Jika sebelum ini Perlu Pindaan, tukar balik ke Menunggu Semakan bila disunting
+          if (existing && existing.status === 'Perlu Pindaan') {
+            payload.status = 'Menunggu Semakan';
+          }
+          await window.firestoreAPI.updateDoc(
+            window.firestoreAPI.doc(window.firebaseDb, 'kssk_2027_activities', editingId),
+            payload
+          );
+          showToast('Cadangan aktiviti berjaya dikemas kini!');
+        } else {
+          payload.status = 'Menunggu Semakan';
+          payload.adminNotes = '';
+          payload.isLate = isLate;
+          payload.createdBy = window.currentUserEmail || '';
+          payload.createdAt = now.toISOString();
+          await window.firestoreAPI.addDoc(
+            window.firestoreAPI.collection(window.firebaseDb, 'kssk_2027_activities'),
+            payload
+          );
+          showToast('Cadangan aktiviti berjaya dihantar!');
+        }
+        resetForm();
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal menyimpan aktiviti. Sila cuba lagi.', 'error');
+      }
+    }
+
+    // Muat Data ke Borang untuk Suntingan
+    function editActivity(id) {
+      const a = window.activities.find(x => x.id === id);
+      if (!a) return;
+      document.getElementById('editingId').value = a.id;
+      document.getElementById('selectedBiroSelect').value = a.biro;
+      document.getElementById('actName').value = a.name || '';
+      document.getElementById('actPresenter').value = a.presenter || '';
+      document.getElementById('actMonth').value = String(a.month || 1);
+      document.getElementById('actDate').value = a.date || '';
+      document.getElementById('actTarget').value = a.target || 'Semua';
+      document.getElementById('actPax').value = a.pax || 1;
+      document.getElementById('actLocation').value = a.location === '-' ? '' : (a.location || '');
+      document.getElementById('actSupport').value = a.support === '-' ? '' : (a.support || '');
+
+      const container = document.getElementById('budgetRowsContainer');
+      container.innerHTML = '';
+      if (Array.isArray(a.budgetItems) && a.budgetItems.length > 0) {
+        a.budgetItems.forEach(b => addBudgetRow(b.item, b.amount));
+      } else {
+        addBudgetRow('Makan & Minum', a.totalBudget || '');
+      }
+
+      document.getElementById('formHeading').textContent = '✏️ Sunting Cadangan Aktiviti';
+      document.getElementById('submitActivityBtn').textContent = 'Simpan Perubahan';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      checkPahangHoliday();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Salin (Duplicate) Aktiviti
+    function duplicateActivity(id) {
+      const a = window.activities.find(x => x.id === id);
+      if (!a) return;
+      editActivity(id);
+      document.getElementById('editingId').value = '';
+      document.getElementById('actName').value = a.name + ' (Salinan)';
+      document.getElementById('formHeading').textContent = '➕ Salin Cadangan Aktiviti Baharu';
+      document.getElementById('submitActivityBtn').textContent = 'Hantar Cadangan Aktiviti';
+      document.getElementById('cancelEditBtn').classList.remove('hidden');
+      showToast('Maklumat disalin! Sila ubah bulan/tarikh dan tekan Hantar.');
+    }
+
+    // Modal Semakan Admin
+    function openReviewModal(id) {
+      const a = window.activities.find(x => x.id === id);
+      if (!a) return;
+      reviewingId = id;
+      document.getElementById('reviewActivityTitle').textContent = `${a.biro} — ${a.name}`;
+      document.getElementById('reviewStatusSelect').value = a.status || 'Menunggu Semakan';
+      document.getElementById('reviewNotesInput').value = a.adminNotes || '';
+      const m = document.getElementById('adminReviewModal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+    function closeReviewModal() {
+      reviewingId = null;
+      const m = document.getElementById('adminReviewModal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+    async function saveAdminReview() {
+      if (!reviewingId) return;
+      const status = document.getElementById('reviewStatusSelect').value;
+      const adminNotes = document.getElementById('reviewNotesInput').value.trim();
+      try {
+        await window.firestoreAPI.updateDoc(
+          window.firestoreAPI.doc(window.firebaseDb, 'kssk_2027_activities', reviewingId),
+          {
+            status,
+            adminNotes,
+            reviewedBy: window.currentUserEmail || '',
+            reviewedAt: new Date().toISOString()
+          }
+        );
+        showToast('Status semakan dikemas kini!');
+        closeReviewModal();
+      } catch (err) {
+        console.error(err);
+        showToast('Gagal mengemas kini status.', 'error');
+      }
+    }
+
+    // Lencana Status
+    function statusBadgeHTML(status) {
+      switch (status) {
+        case 'Diluluskan':
+          return '<span class="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">✅ Diluluskan</span>';
+        case 'Perlu Pindaan':
+          return '<span class="rounded-full bg-rose-100 px-2.5 py-0.5 text-[11px] font-bold text-rose-800">⚠️ Perlu Pindaan</span>';
+        case 'Semakan Ketua Stesen':
+          return '<span class="rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-bold text-indigo-800">📋 Semakan Ketua Stesen</span>';
+        default:
+          return '<span class="rounded-full bg-amber-100 px-2.5 py-0.5 text-[11px] font-bold text-amber-800">⏳ Menunggu Semakan</span>';
+      }
+    }
+
+    // Render Keseluruhan
+    function renderAll() {
+      updateDueDateUI();
+      renderBiroView();
+      renderAdminList();
+    }
+
+    function renderBiroView() {
+      const biro = document.getElementById('selectedBiroSelect').value;
+      document.getElementById('biroListHeading').textContent = biro;
+      const list = window.activities
+        .filter(a => a.biro === biro)
+        .sort((a, b) => (a.month || 0) - (b.month || 0));
+
+      const count = list.length;
+      const pct = Math.min(100, Math.round((count / 5) * 100));
+      document.getElementById('biroQuotaText').textContent = `${count} / 5 Aktiviti`;
+      const bar = document.getElementById('biroQuotaBar');
+      bar.style.width = pct + '%';
+      bar.className = count >= 5
+        ? 'h-full rounded-full bg-emerald-500 transition-all duration-300'
+        : 'h-full rounded-full bg-amber-500 transition-all duration-300';
+
+      const total = list.reduce((sum, a) => sum + (parseFloat(a.totalBudget) || 0), 0);
+      document.getElementById('biroTotalBudget').textContent = formatRM(total);
+      document.getElementById('biroApprovedCount').textContent = list.filter(a => a.status === 'Diluluskan').length;
+      document.getElementById('biroRevisionCount').textContent = list.filter(a => a.status === 'Perlu Pindaan').length;
+
+      const container = document.getElementById('biroActivitiesList');
+      if (list.length === 0) {
+        container.innerHTML = `<div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs sm:text-sm text-slate-500">Belum ada aktiviti untuk <strong>${biro}</strong>. Sila isi borang di atas.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(a => {
+        const locked = a.status === 'Diluluskan';
+        const lateBadge = a.isLate ? '<span class="rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-bold text-white">Hantar Lewat</span>' : '';
+        const notesHTML = a.adminNotes
+          ? `<div class="mt-2 rounded-lg bg-rose-50 border border-rose-200 px-3 py-2 text-xs text-rose-800"><strong>Catatan Admin:</strong> ${a.adminNotes}</div>`
+          : '';
+        return `
+          <div class="rounded-xl border border-slate-200 p-4 hover:border-slate-300 transition">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">${MONTH_NAMES[a.month] || '-'} 2027</span>
+                  ${statusBadgeHTML(a.status)}
+                  ${lateBadge}
+                </div>
+                <h4 class="mt-1.5 text-sm sm:text-base font-bold text-slate-900">${a.name}</h4>
+                <p class="mt-0.5 text-xs text-slate-500">
+                  📍 ${a.location || '-'} • 👥 ${a.pax || 0} peserta (${a.target || 'Semua'})
+                  ${a.date ? ` • 📅 ${a.date}` : ''}
+                </p>
+              </div>
+              <div class="text-left sm:text-right shrink-0">
+                <p class="text-base font-extrabold text-emerald-700">${formatRM(a.totalBudget)}</p>
+                <p class="text-[11px] text-slate-500">${formatRM((a.totalBudget || 0) / Math.max(1, a.pax || 1))}/peserta</p>
+              </div>
+            </div>
+            ${notesHTML}
+            <div class="mt-3 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
+              <button type="button" onclick="duplicateActivity('${a.id}')" class="rounded-lg bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-200 transition cursor-pointer">
+                Salin
+              </button>
+              ${locked ? `
+                <span class="text-[11px] font-semibold text-emerald-700">🔒 Dikunci (Telah Diluluskan)</span>
+              ` : `
+                <button type="button" onclick="editActivity('${a.id}')" class="rounded-lg bg-blue-50 px-3 py-1 text-xs font-semibold text-blue-700 hover:bg-blue-100 transition cursor-pointer">
+                  Sunting
+                </button>
+                <button type="button" onclick="requestDelete('${a.id}', '${(a.name || '').replace(/'/g, "\\'")}')" class="rounded-lg bg-rose-50 px-3 py-1 text-xs font-semibold text-rose-700 hover:bg-rose-100 transition cursor-pointer">
+                  Padam
+                </button>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderAdminList() {
+      const all = window.activities;
+      document.getElementById('adminTotalAct').textContent = all.length;
+      document.getElementById('adminTotalBudget').textContent = formatRM(all.reduce((s, a) => s + (parseFloat(a.totalBudget) || 0), 0));
+      document.getElementById('adminApprovedCount').textContent = all.filter(a => a.status === 'Diluluskan').length;
+      document.getElementById('adminRevisionCount').textContent = all.filter(a => a.status === 'Perlu Pindaan').length;
+
+      const fBiro = document.getElementById('adminFilterBiro').value;
+      const fStatus = document.getElementById('adminFilterStatus').value;
+      const fMonth = document.getElementById('adminFilterMonth').value;
+
+      const filtered = all
+        .filter(a => fBiro === 'ALL' || a.biro === fBiro)
+        .filter(a => fStatus === 'ALL' || a.status === fStatus)
+        .filter(a => fMonth === 'ALL' || String(a.month) === fMonth)
+        .sort((a, b) => (a.month || 0) - (b.month || 0));
+
+      const container = document.getElementById('adminActivitiesList');
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="rounded-xl border border-dashed border-slate-300 p-6 text-center text-xs sm:text-sm text-slate-500">Tiada aktiviti yang sepadan dengan penapis.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(a => `
+        <div class="rounded-xl border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="rounded bg-slate-900 px-2 py-0.5 text-[10px] font-bold text-white">${a.biro}</span>
+              <span class="rounded bg-slate-100 px-2 py-0.5 text-[11px] font-bold text-slate-700">${MONTH_NAMES[a.month] || '-'} 2027</span>
+              ${statusBadgeHTML(a.status)}
+              ${a.isLate ? '<span class="rounded-full bg-rose-600 px-2 py-0.5 text-[10px] font-bold text-white">Hantar Lewat</span>' : ''}
+            </div>
+            <h4 class="mt-1 text-sm font-bold text-slate-900">${a.name}</h4>
+            <p class="text-xs text-slate-500">${a.presenter ? 'Oleh: ' + a.presenter + ' • ' : ''}${a.pax || 0} peserta • ${a.location || '-'}</p>
+            ${a.adminNotes ? `<p class="mt-1 text-xs text-rose-700"><strong>Catatan:</strong> ${a.adminNotes}</p>` : ''}
+          </div>
+          <div class="flex sm:flex-col items-center sm:items-end justify-between gap-2 shrink-0">
+            <span class="text-sm font-extrabold text-emerald-700">${formatRM(a.totalBudget)}</span>
+            <button type="button" onclick="openReviewModal('${a.id}')" class="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700 transition cursor-pointer">
+              Semak / Status
+            </button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    // Jana Laporan Rasmi untuk Cetakan PDF & Tandatangan Fizikal
+    function printReport(scope) {
+      const printArea = document.getElementById('printArea');
+      const selectedBiro = document.getElementById('selectedBiroSelect').value;
+      const items = scope === 'all'
+        ? [...window.activities].sort((a, b) => (a.month || 0) - (b.month || 0))
+        : window.activities.filter(a => a.biro === selectedBiro).sort((a, b) => (a.month || 0) - (b.month || 0));
+
+      const totalBudget = items.reduce((s, a) => s + (parseFloat(a.totalBudget) || 0), 0);
+      const title = scope === 'all'
+        ? 'LAPORAN INDUK TAKWIM & PERANCANGAN BAJET KSSK 2027 (SEMUA BIRO)'
+        : `LAPORAN TAKWIM & PERANCANGAN BAJET 2027 — ${selectedBiro.toUpperCase()}`;
+
+      const rowsHTML = items.length === 0
+        ? `<tr><td colspan="6" class="border border-slate-400 p-3 text-center text-xs">Tiada rekod aktiviti.</td></tr>`
+        : items.map((a, idx) => `
+          <tr class="text-xs">
+            <td class="border border-slate-400 p-2 text-center">${idx + 1}</td>
+            <td class="border border-slate-400 p-2">${MONTH_NAMES[a.month] || '-'}${a.date ? `<br><span class="text-[10px] text-slate-600">${a.date}</span>` : ''}</td>
+            <td class="border border-slate-400 p-2"><strong>${a.name}</strong>${scope === 'all' ? `<br><span class="text-[10px] text-slate-600">${a.biro}</span>` : ''}</td>
+            <td class="border border-slate-400 p-2">${a.target || 'Semua'}<br><span class="text-[10px] text-slate-600">${a.pax || 0} orang</span></td>
+            <td class="border border-slate-400 p-2 text-center">${a.status || 'Menunggu Semakan'}</td>
+            <td class="border border-slate-400 p-2 text-right font-semibold">${formatRM(a.totalBudget)}</td>
+          </tr>
+        `).join('');
+
+      const presenterName = scope === 'biro' && items[0]?.presenter ? items[0].presenter : 'Ketua Biro';
+
+      printArea.innerHTML = `
+        <div class="text-center border-b-2 border-slate-900 pb-3 mb-4">
+          <h1 class="text-lg font-extrabold tracking-tight">KELAB SUKAN, SOSIAL &amp; KEBAJIKAN (KSSK) MPOB KERATONG</h1>
+          <h2 class="text-sm font-bold mt-1">${title}</h2>
+          <p class="text-[11px] text-slate-600 mt-1">Tarikh Cetakan: ${new Date().toLocaleDateString('ms-MY', { day: 'numeric', month: 'long', year: 'numeric' })}</p>
+        </div>
+
+        <table class="w-full border-collapse border border-slate-400 mb-6">
+          <thead>
+            <tr class="bg-slate-100 text-xs">
+              <th class="border border-slate-400 p-2 w-10">Bil</th>
+              <th class="border border-slate-400 p-2 w-28 text-left">Bulan / Tarikh</th>
+              <th class="border border-slate-400 p-2 text-left">Nama Aktiviti</th>
+              <th class="border border-slate-400 p-2 w-36 text-left">Sasaran / Bil.</th>
+              <th class="border border-slate-400 p-2 w-28">Status</th>
+              <th class="border border-slate-400 p-2 w-28 text-right">Anggaran Kos</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rowsHTML}
+            <tr class="bg-slate-50 text-xs font-bold">
+              <td colspan="5" class="border border-slate-400 p-2 text-right">JUMLAH KESELURUHAN ANGGARAN BAJET (2027)</td>
+              <td class="border border-slate-400 p-2 text-right">${formatRM(totalBudget)}</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Ruangan Tandatangan Fizikal -->
+        <table class="w-full mt-10 text-xs text-center">
+          <tr>
+            <td class="w-1/3 p-2 align-top">
+              Disediakan oleh:<br /><br /><br /><br />
+              ____________________________<br />
+              <strong>${scope === 'all' ? 'Penyelaras / Setiausaha' : presenterName}</strong><br />
+              KSSK MPOB Keratong<br />
+              Tarikh: _______________
+            </td>
+            <td class="w-1/3 p-2 align-top">
+              Disemak oleh:<br /><br /><br /><br />
+              ____________________________<br />
+              <strong>Pengurusan KSSK</strong><br />
+              KSSK MPOB Keratong<br />
+              Tarikh: _______________
+            </td>
+            <td class="w-1/3 p-2 align-top">
+              Disahkan &amp; Diluluskan oleh:<br /><br /><br /><br />
+              ____________________________<br />
+              <strong>Ketua Stesen</strong><br />
+              MPOB Keratong<br />
+              Tarikh: _______________
+            </td>
+          </tr>
+        </table>
+      `;
+
+      window.print();
+    }
+
+    // Inisialisasi Awal Borang
+    window.addEventListener('DOMContentLoaded', () => {
+      addBudgetRow('Makan & Minum', '');
+      checkPahangHoliday();
+    });
+  </script>
+
+  <!-- =========================================================
+       SAMBUNGAN FIREBASE FIRESTORE & AUTH (@mpob.gov.my)
+       ========================================================= -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+    import {
+      getAuth,
+      GoogleAuthProvider,
+      signInWithPopup,
+      signOut,
+      onAuthStateChanged
+    } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDURmYOIRvrxIUJSZSWQiDJMgaYmY5Yo08",
+      authDomain: "takwim-kssk-2027.firebaseapp.com",
+      projectId: "takwim-kssk-2027",
+      storageBucket: "takwim-kssk-2027.firebasestorage.app",
+      messagingSenderId: "860192166812",
+      appId: "1:860192166812:web:a6145e3b1bda5166da6e59"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+    const auth = getAuth(app);
+    const googleProvider = new GoogleAuthProvider();
+
+    googleProvider.setCustomParameters({
+      hd: "mpob.gov.my",
+      prompt: "select_account"
+    });
+
+    const ALLOWED_DOMAIN = "@mpob.gov.my";
+    const authOverlay = document.getElementById("authOverlay");
+    const authErrorMsg = document.getElementById("authErrorMsg");
+    const authUserBadge = document.getElementById("authUserBadge");
+    const authUserEmail = document.getElementById("authUserEmail");
+    const syncStatusText = document.getElementById("syncStatusText");
+
+    let unsubActivities = null;
+    let unsubSettings = null;
+
+    function startRealtimeListeners() {
+      if (unsubActivities) unsubActivities();
+      if (unsubSettings) unsubSettings();
+
+      unsubActivities = onSnapshot(
+        collection(db, "kssk_2027_activities"),
+        (snapshot) => {
+          window.activities = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
+          syncStatusText.textContent = "Tersambung (Real-Time)";
+          syncStatusText.className = "text-emerald-600 font-semibold";
+          if (typeof window.renderAll === "function") window.renderAll();
+        },
+        (err) => {
+          console.error("Ralat Firestore (activities):", err);
+          syncStatusText.textContent = "Ralat sambungan data";
+          syncStatusText.className = "text-rose-600 font-semibold";
+        }
+      );
+
+      unsubSettings = onSnapshot(
+        doc(db, "kssk_2027_settings", "config"),
+        (snapshot) => {
+          if (snapshot.exists() && snapshot.data().dueDate) {
+            window.dueDate = snapshot.data().dueDate;
+            if (typeof window.updateDueDateUI === "function") window.updateDueDateUI();
+          }
+        },
+        (err) => {
+          console.error("Ralat Firestore (settings):", err);
+        }
+      );
+    }
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user && user.email && user.email.toLowerCase().endsWith(ALLOWED_DOMAIN)) {
+        authOverlay.classList.add("hidden");
+        authErrorMsg.classList.add("hidden");
+        authUserBadge.classList.remove("hidden");
+        authUserBadge.classList.add("flex");
+        authUserEmail.textContent = user.email;
+        window.currentUserEmail = user.email;
+        startRealtimeListeners();
+      } else {
+        if (user) {
+          await signOut(auth);
+          authErrorMsg.textContent = `Akses ditolak (${user.email}). Sila gunakan emel rasmi @mpob.gov.my sahaja.`;
+          authErrorMsg.classList.remove("hidden");
+        }
+        authOverlay.classList.remove("hidden");
+        authUserBadge.classList.add("hidden");
+        authUserBadge.classList.remove("flex");
+        window.currentUserEmail = null;
+      }
+    });
+
+    window.handleGoogleLogin = async () => {
+      authErrorMsg.classList.add("hidden");
+      try {
+        await signInWithPopup(auth, googleProvider);
+      } catch (err) {
+        console.error("Ralat log masuk Google:", err);
+        authErrorMsg.textContent = "Log masuk dibatalkan atau gagal. Sila cuba lagi.";
+        authErrorMsg.classList.remove("hidden");
+      }
+    };
+
+    window.handleGoogleLogout = async () => {
+      await signOut(auth);
+    };
+
+    window.firebaseDb = db;
+    window.firestoreAPI = {
+      collection,
+      doc,
+      addDoc,
+      setDoc,
+      updateDoc,
+      deleteDoc,
+      onSnapshot
+    };
+  </script>
+</body>
+</html>
