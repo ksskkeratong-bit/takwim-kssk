@@ -579,6 +579,7 @@
     window.activities = [];
     window.dueDate = '2027-01-31';
     window.currentUserEmail = null;
+    window.isAdminUser = false;
     let currentMode = 'biro';
     let reviewingId = null;
     let pendingDeleteId = null;
@@ -647,6 +648,9 @@
 
     // Tukar Mod Ketua Biro / Admin
     function switchMode(mode) {
+      if (mode === 'admin' && !window.isAdminUser) {
+        return showToast('Akses Mod Admin hanya untuk Pengurusan KSSK.', 'error');
+      }
       currentMode = mode;
       const biroSec = document.getElementById('biroSection');
       const adminSec = document.getElementById('adminSection');
@@ -1209,11 +1213,28 @@
     });
 
     const ALLOWED_DOMAIN = "@mpob.gov.my";
+    const ADMIN_EMAILS = [
+      "ghazaliishak@mpob.gov.my",
+      "adibah@mpob.gov.my",
+      "abidah@mpob.gov.my",
+      "ezam@mpob.gov.my",
+      "mohdkhairil@mpob.gov.my",
+      "mahanum@mpob.gov.my"
+    ];
+    const KETUA_BIRO_EMAILS = [
+      "mohd.fathil@mpob.gov.my",
+      "razlan@mpob.gov.my",
+      "zulkhairi.saini@mpob.gov.my",
+      "fiida@mpob.gov.my"
+    ];
+    const ALLOWED_EMAILS = [...ADMIN_EMAILS, ...KETUA_BIRO_EMAILS];
+
     const authOverlay = document.getElementById("authOverlay");
     const authErrorMsg = document.getElementById("authErrorMsg");
     const authUserBadge = document.getElementById("authUserBadge");
     const authUserEmail = document.getElementById("authUserEmail");
     const syncStatusText = document.getElementById("syncStatusText");
+    const modeAdminBtn = document.getElementById("modeAdminBtn");
 
     let unsubActivities = null;
     let unsubSettings = null;
@@ -1225,8 +1246,11 @@
       unsubActivities = onSnapshot(
         collection(db, "kssk_2027_activities"),
         (snapshot) => {
-          window.activities = snapshot.docs.map(d => ({ id: d.id, ...d.data() }));
-          syncStatusText.textContent = "Tersambung (Real-Time)";
+          window.activities = snapshot.docs.map((d) => ({
+            id: d.id,
+            ...d.data()
+          }));
+          syncStatusText.textContent = "Tersambung (Real-time)";
           syncStatusText.className = "text-emerald-600 font-semibold";
           if (typeof window.renderAll === "function") window.renderAll();
         },
@@ -1252,24 +1276,37 @@
     }
 
     onAuthStateChanged(auth, async (user) => {
-      if (user && user.email && user.email.toLowerCase().endsWith(ALLOWED_DOMAIN)) {
+      const email = user && user.email ? user.email.toLowerCase() : "";
+      if (user && email.endsWith(ALLOWED_DOMAIN) && ALLOWED_EMAILS.includes(email)) {
+        const isAdmin = ADMIN_EMAILS.includes(email);
+        window.isAdminUser = isAdmin;
+        window.currentUserEmail = email;
+
         authOverlay.classList.add("hidden");
         authErrorMsg.classList.add("hidden");
         authUserBadge.classList.remove("hidden");
         authUserBadge.classList.add("flex");
-        authUserEmail.textContent = user.email;
-        window.currentUserEmail = user.email;
+        authUserEmail.textContent = `${email}${isAdmin ? " (Admin)" : " (Ketua Biro)"}`;
+
+        if (modeAdminBtn) {
+          modeAdminBtn.classList.toggle("hidden", !isAdmin);
+        }
+        if (!isAdmin && typeof window.switchMode === "function") {
+          window.switchMode("biro");
+        }
+
         startRealtimeListeners();
       } else {
         if (user) {
           await signOut(auth);
-          authErrorMsg.textContent = `Akses ditolak (${user.email}). Sila gunakan emel rasmi @mpob.gov.my sahaja.`;
+          authErrorMsg.textContent = `Akses ditolak (${user.email}). Emel ini tidak berdaftar sebagai Pengurusan KSSK atau Ketua Biro.`;
           authErrorMsg.classList.remove("hidden");
         }
         authOverlay.classList.remove("hidden");
         authUserBadge.classList.add("hidden");
         authUserBadge.classList.remove("flex");
         window.currentUserEmail = null;
+        window.isAdminUser = false;
       }
     });
 
