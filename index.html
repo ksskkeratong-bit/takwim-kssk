@@ -148,7 +148,15 @@
           </p>
         </div>
       </div>
-      <div class="flex justify-end border-t border-slate-200 bg-slate-50 px-5 py-3 rounded-b-2xl">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3 rounded-b-2xl">
+        <button
+          type="button"
+          onclick="printGuidePDF()"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-4 py-2 text-xs sm:text-sm font-semibold text-white hover:bg-emerald-700 transition cursor-pointer"
+        >
+          <span>⬇️</span>
+          <span>Muat Turun / Cetak PDF</span>
+        </button>
         <button
           type="button"
           onclick="closeGuideModal()"
@@ -620,6 +628,65 @@
       m.classList.remove('flex');
     }
 
+    // Cetak / Muat Turun PDF Panduan Tatacara Pengisian
+    function printGuidePDF() {
+      const printArea = document.getElementById('printArea');
+      printArea.innerHTML = `
+        <div class="flex flex-col items-center text-center border-b-2 border-slate-900 pb-4 mb-5">
+          <img src="Logo%20KSSK%202026@4x.png" alt="Logo KSSK" class="h-16 w-auto object-contain mb-2" />
+          <h1 class="text-lg font-extrabold tracking-tight uppercase">Kelab Sukan, Sosial &amp; Kebajikan (KSSK) MPOB Keratong</h1>
+          <h2 class="text-sm font-bold mt-1 text-emerald-800">TATACARA PENGISIAN TAKWIM &amp; PERANCANGAN BAJET 2027</h2>
+          <p class="text-[11px] text-slate-600 mt-1">Untuk Tindakan: Ketua Biro Sukan, Biro Sosial, Biro HELWA &amp; Biro Kebajikan</p>
+        </div>
+
+        <div class="space-y-4 text-xs leading-relaxed text-slate-800">
+          <p>Assalamualaikum &amp; Salam Sejahtera,</p>
+          <p>Semua Ketua Biro dimohon untuk menghantar cadangan aktiviti tahunan <strong>2027</strong> melalui sistem dalam talian di pautan:<br />
+          <strong class="text-emerald-800">https://ksskkeratong-bit.github.io/takwim-kssk/</strong></p>
+
+          <div class="border border-slate-300 rounded-lg p-3 bg-slate-50">
+            <h3 class="font-bold text-slate-900 mb-1.5 text-sm">1. Cara Log Masuk &amp; Mengisi Cadangan Aktiviti</h3>
+            <ol class="list-decimal list-inside space-y-1">
+              <li>Buka pautan sistem melalui telefon atau komputer dan tekan <strong>Log Masuk dengan Google</strong> menggunakan emel rasmi pejabat (<strong>@mpob.gov.my</strong>).</li>
+              <li>Pastikan anda berada di <strong>Mod Ketua Biro</strong> dan pilih <strong>Nama Biro</strong> anda.</li>
+              <li>Lengkapkan maklumat aktiviti: Nama Aktiviti, Bulan &amp; Tarikh (rujuk nota <strong>Cuti Umum Pahang 2027</strong> supaya tidak bertembung).</li>
+              <li>Pilih <strong>Sasaran Peserta</strong>: Ahli KSSK, Staf MPOB, Staf Lain-lain (PHBK, Penyelenggaraan, Pembersihan), atau Semua.</li>
+              <li>Isi anggaran bilangan peserta, lokasi, keperluan sokongan serta pecahan bajet (jumlah kos &amp; purata/peserta dikira automatik).</li>
+              <li>Tekan butang <strong>Hantar Cadangan Aktiviti</strong>.</li>
+            </ol>
+          </div>
+
+          <div class="border border-slate-300 rounded-lg p-3 bg-slate-50">
+            <h3 class="font-bold text-slate-900 mb-1.5 text-sm">2. Syarat &amp; Tarikh Tutup (Due Date)</h3>
+            <ul class="list-disc list-inside space-y-1">
+              <li><strong>Kuota Minimum:</strong> Setiap biro perlu menghantar <strong>sekurang-kurangnya 5 aktiviti</strong> bagi tahun 2027.</li>
+              <li>Rujuk kiraan masa (<em>countdown</em>) di bahagian atas sistem. Aktiviti yang dihantar selepas tarikh tutup akan berlabel merah <strong>Hantar Lewat</strong>.</li>
+            </ul>
+          </div>
+
+          <div class="border border-slate-300 rounded-lg p-3 bg-slate-50">
+            <h3 class="font-bold text-slate-900 mb-1.5 text-sm">3. Status Semakan &amp; Pindaan</h3>
+            <ul class="list-disc list-inside space-y-1">
+              <li><strong>Menunggu Semakan:</strong> Cadangan sedang disemak oleh Pengurusan KSSK.</li>
+              <li><strong>Perlu Pindaan:</strong> Sila baca <strong>Catatan Admin</strong> dan tekan <em>Sunting</em> untuk pembetulan.</li>
+              <li><strong>Semakan Ketua Stesen:</strong> Cadangan sedang dalam pertimbangan Ketua Stesen.</li>
+              <li><strong>Diluluskan:</strong> Aktiviti disahkan dan butang <em>Sunting/Padam</em> dikunci secara automatik.</li>
+            </ul>
+          </div>
+
+          <div class="border border-slate-300 rounded-lg p-3 bg-slate-50">
+            <h3 class="font-bold text-slate-900 mb-1.5 text-sm">4. Cetakan Laporan Rasmi (Tandatangan Fizikal)</h3>
+            <p>Selepas semua aktiviti biro berstatus <strong>Diluluskan</strong>, tekan butang <strong>Cetak / PDF (Biro Saya)</strong> untuk menjana dokumen rasmi seragam bagi tandatangan fizikal <strong>Ketua Biro</strong>, <strong>Pengurusan KSSK</strong>, dan <strong>Ketua Stesen</strong>.</p>
+          </div>
+
+          <p class="pt-4 text-[11px] text-slate-500 text-center border-t border-slate-300">
+            Dokumen ini dijana daripada Sistem Takwim &amp; Perancangan Bajet KSSK 2027 • MPOB Keratong
+          </p>
+        </div>
+      `;
+      window.print();
+    }
+
     // Buka & Tutup Modal Padam
     function requestDelete(id, name) {
       pendingDeleteId = id;
@@ -824,7 +891,6 @@
       try {
         if (editingId) {
           const existing = window.activities.find(a => a.id === editingId);
-          // Jika sebelum ini Perlu Pindaan, tukar balik ke Menunggu Semakan bila disunting
           if (existing && existing.status === 'Perlu Pindaan') {
             payload.status = 'Menunggu Semakan';
           }
